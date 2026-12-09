@@ -8,12 +8,43 @@
  */
 import { ApiError, GoogleGenAI, Type, type ContentListUnion, type GenerateContentConfig } from "@google/genai";
 
-export const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-/** Used when the main model stays overloaded after the retries. */
-const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.6-flash";
-const TIMEOUT_MS = 50_000;
-const RETRY_DELAYS_MS = [1500, 4000];
+/**
+ * Models to try, in order. Each Gemini model has its own free-tier quota (some only
+ * ~20 requests a day) and the big ones are often overloaded, so one busy or used-up
+ * model must not break the AI: we move straight on to the next one. The fast "lite"
+ * models come first (about 1 s per answer); the larger ones are the backup.
+ * GEMINI_MODEL / GEMINI_FALLBACK_MODEL (comma-separated lists allowed) go in front.
+ */
+const DEFAULT_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-2.5-flash",
+];
+const MODELS = [
+  ...new Set(
+    [process.env.GEMINI_MODEL, process.env.GEMINI_FALLBACK_MODEL, ...DEFAULT_MODELS]
+      .flatMap((m) => (m ?? "").split(","))
+      .map((m) => m.trim())
+      .filter(Boolean),
+  ),
+];
+export const MODEL = MODELS[0];
+const ATTEMPT_TIMEOUT_MS = 25_000; // one slow model must not eat the whole request
+const TOTAL_BUDGET_MS = 90_000; // routes allow 120 s
 const RETRY_STATUS = new Set([500, 502, 503, 504]);
+
+/** Models that recently said "quota used up" or "overloaded", skipped until the time stored. */
+const coolingUntil = new Map<string, number>();
+
+/** How long to skip a model after an error: Google's "retry in 16h5m" hint for quota errors. */
+function cooldownMs(e: ApiError) {
+  if (e.status !== 429) return 60_000;
+  const m = /retry in\s+(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:([\d.]+)s)?/i.exec(e.message);
+  const ms = m ? ((+(m[1] ?? 0) * 60 + +(m[2] ?? 0)) * 60 + +(m[3] ?? 0)) * 1000 : 0;
+  return Math.min(Math.max(ms, 60_000), 24 * 3600_000);
+}
 
 export class AiError extends Error {
   constructor(readonly status: number, message: string) {
@@ -29,46 +60,57 @@ function getClient() {
   return client;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 async function generate(contents: ContentListUnion, config: GenerateContentConfig): Promise<string> {
   const ai = getClient();
-  // Main model with retries for temporary overload, then the fallback model once.
-  const attempts: [string, number][] = [[MODEL, 0], ...RETRY_DELAYS_MS.map((d): [string, number] => [MODEL, d])];
-  if (FALLBACK_MODEL && FALLBACK_MODEL !== MODEL) attempts.push([FALLBACK_MODEL, 0]);
+  const started = Date.now();
+  const now = Date.now();
+  // Healthy models first, in order; cooling ones only as a last resort (their limit may have reset).
+  const ready = MODELS.filter((m) => (coolingUntil.get(m) ?? 0) <= now);
+  const order = [...ready, ...MODELS.filter((m) => !ready.includes(m))];
 
-  for (let i = 0; i < attempts.length; i++) {
-    const [model, delay] = attempts[i];
-    const last = i === attempts.length - 1;
-    if (delay) await sleep(delay);
+  let sawQuota = false;
+  let sawBusy = false;
+  for (const model of order) {
+    const left = TOTAL_BUDGET_MS - (Date.now() - started);
+    if (left < 3000) break;
     const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => abort.abort(), Math.min(ATTEMPT_TIMEOUT_MS, left));
     try {
       const res = await ai.models.generateContent({ model, contents, config: { ...config, abortSignal: abort.signal } });
       const text = res.text?.trim();
-      if (!text) throw new AiError(502, "The AI returned an empty answer. Try again.");
+      if (!text) continue; // empty answer: let the next model try
+      coolingUntil.delete(model);
       return text;
     } catch (e) {
-      if (e instanceof AiError) throw e;
       if (abort.signal.aborted) {
-        if (!last) { i = attempts.length - 2; continue; } // too slow: skip to the last attempt
-        throw new AiError(504, "The AI took too long to answer. Try again.");
+        sawBusy = true;
+        coolingUntil.set(model, Date.now() + 60_000); // too slow right now
+        continue;
       }
       if (e instanceof ApiError) {
-        if (RETRY_STATUS.has(e.status) && !last) continue;
-        if (e.status === 429) throw new AiError(429, "The AI rate limit was reached. Wait a minute and try again.");
-        if (e.status === 400 && /api key/i.test(e.message)) throw new AiError(502, "The AI service rejected the API key. Check GEMINI_API_KEY.");
-        if (e.status === 401 || e.status === 403) throw new AiError(502, "The AI service rejected the API key. Check GEMINI_API_KEY.");
-        if (e.status === 503) throw new AiError(503, "The AI is very busy right now. Try again in a minute.");
+        if (e.status === 401 || e.status === 403 || (e.status === 400 && /api key/i.test(e.message))) {
+          throw new AiError(502, "The AI service rejected the API key. Check GEMINI_API_KEY.");
+        }
+        if (e.status === 429 || RETRY_STATUS.has(e.status)) {
+          if (e.status === 429) sawQuota = true;
+          else sawBusy = true;
+          coolingUntil.set(model, Date.now() + cooldownMs(e));
+          continue;
+        }
+        // 404 (model retired) or 400 (model can't do this request): try the next model.
+        if (e.status === 404 || e.status === 400) continue;
         throw new AiError(502, `AI error ${e.status}. Try again.`);
       }
-      if (!last) continue;
-      throw new AiError(502, "Couldn't reach the AI. Check the connection and try again.");
+      continue; // network hiccup: next model
     } finally {
       clearTimeout(timer);
     }
   }
-  throw new AiError(502, "Couldn't reach the AI.");
+  if (sawQuota && !sawBusy) {
+    throw new AiError(429, "Today's free AI limit is used up on every model. It resets daily, or add billing to the Gemini key.");
+  }
+  if (sawBusy) throw new AiError(503, "The AI is very busy right now. Try again in a minute.");
+  throw new AiError(502, "Couldn't reach the AI. Check the connection and try again.");
 }
 
 // ---------------------------------------------------------------------------
