@@ -1,0 +1,677 @@
+.page {
+  overflow-x: clip;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- Nav ---------- */
+/* Blends into the garage footage: a soft fade instead of a solid bar. */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(8, 8, 9, 0.82) 0%, rgba(8, 8, 9, 0.45) 60%, rgba(8, 8, 9, 0) 100%);
+}
+.nav .container {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 64px;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 21px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  white-space: nowrap;
+}
+/* very narrow phones (320-360 px): keep the logo on one line next to the button */
+@media (max-width: 360px) {
+  .logo {
+    font-size: 17px;
+    gap: 8px;
+  }
+  .logo svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+.navLinks {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.navLinks a {
+  padding: 7px 12px;
+  border-radius: 6px;
+  transition: color 0.15s, background 0.15s;
+}
+.navLinks a:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Hero scene: tablet in a showroom ---------- */
+.scene {
+  position: relative;
+  isolation: isolate;
+  padding: 72px 0 0;
+  margin-top: -64px; /* run the photo behind the translucent nav */
+  padding-top: calc(64px + 72px);
+  overflow: hidden;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.backdropSvg,
+.backdropPhoto {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(9px) saturate(0.95) brightness(1.08);
+  transform: scale(1.04);
+}
+.backdropShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 11, 0.8) 0%, rgba(10, 10, 11, 0.35) 30%, rgba(10, 10, 11, 0.05) 58%, rgba(10, 10, 11, 0.6) 86%, var(--bg) 100%),
+    radial-gradient(46% 34% at 50% 26%, rgba(10, 10, 11, 0.6), transparent 75%);
+}
+
+/* When the scroll video is the hero, the tablet scene follows it as a section. */
+.sceneAfter {
+  margin-top: 0;
+  padding-top: 110px;
+}
+.sceneCopy .sceneTitle {
+  font-size: clamp(32px, 4.6vw, 58px);
+  font-weight: 800;
+  margin: 20px 0 18px;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
+}
+
+.sceneCopy {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sceneCopy h1 {
+  font-size: clamp(38px, 5.6vw, 72px);
+  font-weight: 800;
+  margin: 20px 0 18px;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
+}
+.gradientText {
+  background: linear-gradient(90deg, #fff1d6, #ffcd6b 45%, #f2b544 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.eyebrow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+.lead {
+  font-size: 18px;
+  color: #d8d4cb;
+  max-width: 40em;
+  margin: 0 0 30px;
+}
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.glassBtn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+.glassBtn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* The tablet: a dark bezel, slight tilt, real shadow, standing in the room */
+.tabletStage {
+  position: relative;
+  max-width: 1080px;
+  margin: 56px auto 0;
+  padding: 0 24px;
+  perspective: 2200px;
+}
+.tabletDevice {
+  position: relative;
+  padding: 1.7%;
+  border-radius: 3.2% / 4.3%;
+  background: linear-gradient(145deg, #2a2f39, #0b0d12 40%, #15181f);
+  box-shadow:
+    0 0 0 1px #3a404c,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 50px 90px -30px rgba(0, 0, 0, 0.85),
+    0 30px 140px -40px rgba(242, 181, 68, 0.45);
+  transform: rotateX(9deg);
+  transform-origin: 50% 100%;
+}
+.tabletCam {
+  position: absolute;
+  top: 0.75%;
+  left: 50%;
+  width: 0.55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1d222b;
+  box-shadow: inset 0 0 0 1px #2c323d;
+  transform: translateX(-50%);
+}
+.tabletGlass {
+  container-type: inline-size;
+  border-radius: 1.6% / 2.1%;
+  overflow: hidden;
+  position: relative;
+}
+.tabletGlass::after {
+  /* a soft reflection across the glass */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 32%);
+  pointer-events: none;
+}
+
+/* ---------- Stats strip ---------- */
+.statsStrip {
+  position: relative;
+  padding: 24px 0 0;
+}
+/* Desktop: the story text sits in the upper third, so the cards can rise into
+   the empty lower part of the last screen instead of leaving a gap. */
+@media (min-width: 721px) {
+  .statsStrip {
+    z-index: 2;
+    margin-top: -18vh;
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+/* each highlight is its own card, same look as the feature cards */
+.stats div {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius);
+  background: rgba(20, 20, 22, 0.62);
+  border: 1px solid var(--border);
+}
+.stats strong {
+  font: 800 28px var(--font-display);
+  letter-spacing: -0.02em;
+}
+.stats span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Sections ---------- */
+.section {
+  padding: 96px 0;
+}
+.sectionAlt {
+  background: transparent;
+  border-top: 1px solid var(--border);
+  padding-bottom: 48px;
+}
+.sectionHead {
+  max-width: 640px;
+  margin-bottom: 44px;
+}
+.sectionHead h2 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 800;
+  margin: 10px 0 12px;
+}
+.sectionHead p {
+  color: var(--text-2);
+  font-size: 17px;
+  margin: 0;
+}
+.kicker {
+  color: var(--accent-2);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.feature {
+  padding: 24px;
+  border-radius: var(--radius);
+  background: rgba(20, 20, 22, 0.62);
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feature:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+.featureIcon {
+  display: flex;
+  color: var(--accent-2);
+  margin-bottom: 18px;
+}
+.featureIcon svg {
+  width: 28px;
+  height: 28px;
+}
+.feature h3 {
+  font-size: 21px;
+  letter-spacing: 0.025em;
+  margin-bottom: 8px;
+}
+.feature p {
+  color: var(--text-2);
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.step {
+  padding: 26px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: rgba(20, 20, 22, 0.62);
+}
+.stepNum {
+  font: 700 13px var(--font-mono);
+  color: var(--accent-2);
+}
+.step h3 {
+  font-size: 20px;
+  margin: 12px 0 8px;
+}
+.step p {
+  color: var(--text-2);
+  margin: 0;
+}
+
+.pipeline {
+  margin-top: 40px;
+  scroll-margin-top: 90px;
+}
+.pipelineHead h3 {
+  font-size: 20px;
+}
+.pipelineHead p {
+  color: var(--text-2);
+  margin: 6px 0 22px;
+}
+/* equal columns, equal heights; the arrows sit in the gaps */
+.pipelineFlow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  column-gap: 28px;
+}
+.pipelineItem {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.pipelineNode {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 18px;
+  border-radius: 12px;
+  background: rgba(30, 30, 33, 0.72);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pipelineNode strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+.pipelineNode span {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.pipelineArrow {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+}
+.pipelineArrow::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left-color: var(--accent-2);
+  border-right: 0;
+}
+
+.useCases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.useCase {
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: rgba(20, 20, 22, 0.62);
+}
+.useCaseIndex {
+  font: 700 13px var(--font-mono);
+  color: var(--accent);
+}
+.useCase h3 {
+  font-size: 18px;
+  margin: 14px 0 8px;
+}
+.useCase p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14.5px;
+}
+
+.ctaBand {
+  padding: 24px 0 96px;
+}
+.ctaCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: rgba(20, 20, 22, 0.62);
+}
+.ctaCard h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+}
+.ctaCard p {
+  color: var(--text-2);
+  margin: 8px 0 0;
+}
+
+.footer {
+  padding: 56px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  overflow: hidden;
+}
+.footerInner {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 40px;
+}
+.footerBrand p {
+  margin: 0;
+}
+.footerHeadline {
+  font: 400 clamp(32px, 5vw, 52px) / 1.05 var(--font-display);
+  color: var(--text);
+}
+.footerNote {
+  margin-top: 16px !important;
+  max-width: 46ch;
+  line-height: 1.6;
+}
+.footerLinks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-content: start;
+}
+.footerLinks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.footerLinks a {
+  color: var(--text-2);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footerLinks a:hover {
+  color: var(--accent);
+}
+.footerCta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 13px;
+}
+
+/* Giant brand word: letters spring up one by one when the footer scrolls in */
+.wordmarkBox {
+  container-type: inline-size;
+  margin-top: 40px;
+  overflow: hidden;
+}
+.wordmark {
+  --size: 30cqw;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  height: calc(var(--size) * 0.92);
+  font: 400 var(--size) / 1 var(--font-display);
+  color: var(--text);
+  user-select: none;
+}
+.wordmark span {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  transition:
+    translate 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    rotate 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    color 0.2s;
+  transition-delay: calc(var(--i) * 70ms);
+}
+.wordmark[data-in="wait"] span {
+  translate: 0 80%;
+  rotate: var(--tilt);
+}
+.wordmark[data-in="go"] span:hover {
+  color: var(--accent);
+  translate: 0 -6%;
+  rotate: -4deg;
+  transition-duration: 0.25s;
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark span {
+    transition: color 0.2s;
+  }
+  .wordmark[data-in="wait"] span {
+    translate: none;
+    rotate: none;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .features,
+  .useCases {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .steps > :last-child:nth-child(odd) {
+    grid-column: 1 / -1; /* 3 steps on 2 columns: the last one spans the row */
+  }
+  .pipelineFlow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .pipelineItem {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pipelineArrow {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 2px;
+    height: 18px;
+    margin: 0 auto;
+    background: var(--accent);
+  }
+  .pipelineArrow::after {
+    right: -4px;
+    top: auto;
+    bottom: -1px;
+    border: 5px solid transparent;
+    border-top-color: var(--accent-2);
+    border-bottom: 0;
+  }
+}
+
+/* Tablets: four section links + logo + button don't fit on one line - keep
+   the logo and the Dashboard button, the sections are a scroll away. */
+@media (max-width: 900px) {
+  .navLinks {
+    display: none;
+  }
+  .nav .container {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 0 16px;
+  }
+  .scene {
+    padding-top: calc(64px + 44px);
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .tabletStage {
+    margin-top: 36px;
+    padding: 0 12px;
+  }
+  .tabletDevice {
+    transform: rotateX(6deg);
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .section {
+    padding: 64px 0;
+  }
+  .features,
+  .useCases,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .ctaCard {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px;
+  }
+  .footerInner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .footerLinks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footerCta {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Video background ---------- */
+/* Content sits above the fixed video layer; panels are smoked glass. */
+.page main,
+.page footer {
+  position: relative;
+  z-index: 1;
+}
+.stats div,
+.feature,
+.step,
+.pipelineNode,
+.useCase,
+.ctaCard {
+  /* light blur: every glass panel is re-blurred whenever the video frame
+     under it changes, i.e. on every scroll step */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+/* Touch screens (phones, tablets) and reduced-transparency users: no live blur
+   over the scrolling video - a slightly more opaque panel looks almost the
+   same and keeps scrolling smooth. */
+@media (hover: none), (prefers-reduced-transparency: reduce) {
+  .stats div,
+  .feature,
+  .step,
+  .pipelineNode,
+  .useCase,
+  .ctaCard {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: rgba(18, 18, 20, 0.84) !important;
+  }
+}
